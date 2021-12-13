@@ -64,7 +64,7 @@ sudo tar xzf pycharm-*.tar.gz -C /opt/
 ```bash
 cd /opt/pycharm-*/bin
 ```
-5. Add the following into ~/.bashrc and source ~/.bashrc after.
+5. Add the following into ~/.bashrc and `source ~/.bashrc` after.
 ```bash
 # Add pycharm to path
 export PATH=/opt/pycharm-community-2021.3/bin:$PATH

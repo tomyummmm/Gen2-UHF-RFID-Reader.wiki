@@ -47,7 +47,7 @@ Edit /etc/sudoers so that root can find the usbip command. On Ubuntu, run this c
 ```bash
 sudo visudo
 ```
-Add /usr/lib/linux-tools/5.4.0-77-generic to the beginning of secure_path. After editing, the line should look similar to this.
+Add `/usr/lib/linux-tools/5.4.0-77-generic:` to the beginning of secure_path. After editing, the line should look similar to this.
 ```bash
 Defaults secure_path="/usr/lib/linux-tools/5.4.0-77-generic:/usr/local/sbin:..."
 ```
