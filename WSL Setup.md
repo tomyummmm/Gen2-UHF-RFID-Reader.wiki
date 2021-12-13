@@ -1,4 +1,3 @@
-# WSL Setup
 The following has been tested on Windows 10 Version 21H1, WSl 2 Ubuntu 20.04 LTS, usbipd-win 1.3.0.
 
 Following instructions copied and modified from:
@@ -6,7 +5,7 @@ Following instructions copied and modified from:
 2. [usbipd-win WSL wiki](https://github.com/dorssel/usbipd-win/wiki/WSL-support) to install in WSL under WSL setup. Building kernel is not required, and we will deal with udev rules in next section, skip over.
 
 
-## How to install usbipd on Windows
+# How to install usbipd on Windows
 
 This software requires Microsoft Windows 8 / Microsoft Windows Server 2012 or newer;
 it does not depend on any other software.
@@ -34,7 +33,7 @@ This will install:
   If you are using a third-party firewall, you may have to reconfigure it to allow
   incoming connections on TCP port 3240.
 
-## How to install usbipd on Linux
+# How to install usbipd on Linux
 
 Running uname -a from within WSL should report a kernel version of 5.10.60.1 or later. You’ll need to be running a WSL 2 distro.
 
@@ -62,10 +61,10 @@ alias usbip=/usr/lib/linux-tools/5.4.0-77-generic/usbip
 
 Note that depending on your application, you may need to configure udev rules to allow non-root users to access the device. Rules to enable a device must be in place before connecting the device. As a common example for using embedded devices with openocd copy share/openocd/contrib60-openocd.rules to the `/etc/udev/rules.d` folder. 
 
-### *Important Note*
+## *Important Note*
 WSL 2 does not include systemd, hence it is unable to execute udev rules on startup and provide permissions that persist across sessions. Read next section for workaround.
 
-## Udev rules
+# Udev rules
 Depending on the packages installed, it might already include udev rules within the `/etc/udev/rules.d` folder. 
 
 ```bash
@@ -90,7 +89,7 @@ From the above, LimeSDR is identified by its Vendor and Product id of 1d50:6108,
 You can create your own Udev rule file with reference to the above for your own device.
 
 
-## Launching on every startup
+# Launching on every startup
 Add the following instructions to `~/.bashrc` or relevant shell equivalent like `~/.zshrc`. This will cause the Udev rules to be reloaded every time the WSL terminal is started.
 
 ```bash
@@ -108,7 +107,7 @@ sudo service udev restart
 sudo udevadm control --reload
 ```
 
-## Checking connection in Linux
+# Checking connection in Linux
 You can check if the device successfully pass through with `lsusb`
 ```bash
 ~$ lsusb
@@ -129,7 +128,7 @@ Correctly applied according to the udev rules of mode 666:
 crw-rw-rw- 1 root root 189, 1 Dec 13 14:14 /dev/bus/usb/001/002
 ```
 
-### Checking UHD
+## Checking UHD
 Incorrectly applied udev:
 ```bash
 ~$ uhd_find_devices
@@ -157,7 +156,7 @@ Device Address:
     type: soapy
 ```
 
-### Checking SoapySDRUtil
+## Checking SoapySDRUtil
 Incorrectly applied udev:
 ```bash
 ~$ SoapySDRUtil --probe
@@ -197,3 +196,36 @@ Probe device
   hardwareVersion=4
   protocolVersion=1
 ```
+
+# Automating usbipd attachment and launching windows terminal
+Instead of having to open Windows Terminal, ensuring WSL is open and running, then typing in `usbipd wsl list` and `usbipd wsl attach --busid 1-X` everytime, we can automate this using a batch script in command prompt.
+
+usbipd attach and detach commands requires administrator rights as mentioned. Copy the code into a file.bat, create a shortcut to it, and give it permission to run as administrator everytime.
+
+```batchfile
+FOR /F "tokens=1" %%i IN ('usbipd wsl list ^| findstr /c:"LimeSDR-USB"') DO SET VARIABLE=%%i
+
+wt -p "Ubuntu-20.04" ; new-tab -p "Command Prompt" cmd /k "usbipd wsl list & usbipd wsl attach --busid %VARIABLE%"
+```
+
+[[https://github.com/tomyummmm/Gen2-UHF-RFID-Reader/tree/master/gr-rfid/misc/images/Create_shortcut.png|alt=create_shortcut]]
+
+Right click on shortcut, properties, advanced, Run as administrator.
+
+[[https://github.com/tomyummmm/Gen2-UHF-RFID-Reader/tree/master/gr-rfid/misc/images/Admin_properties.png|alt=Admin_properties]]
+
+### **Why is it in batch script and command prompt?**
+Because that is what I (Mervin) am familiar with, and batch script can be run without dealing with permission issues. Feel free to write this in Powershell scripting and figure out how to deal with Powershell script execution permissions on every Windows version, create a Pull Request and tell me.
+
+### **How do I modify this script?**
+You can change the name of the device from LimeSDR-USB to your device as listed within usbipd wsl list.
+
+The first line executes the commands within the parenthesis ( ), where `usbipd wsl list` is piped into findstr function (cmd equivalent of GREP in Linux). The findstr matches for the "STRING", and outputs only the line containing the STRING.
+```
+1-10   LimeSDR                                                        Not attached
+```
+It then executes a FOR loop, taking the first TOKEN (substring before a space/tab) from the output of findstr, and sets VARIABLE=1-10.
+
+The second line opens Windows Terminal as administrator since this batch script is run as administrator, first opening the WSL Linux profile with -p flag, followed by the name of the distro. It then opens a new tab with profile of command prompt, keeping the command prompt open with /k, and passes in 2 commands, listing all usbipd devices for wsl and their status (all should be not attached), and attaching the busid stored in VARIABLE.
+
+See [Windows Terminal Command Line Arguments](https://docs.microsoft.com/en-us/windows/terminal/command-line-arguments?tabs=windows) for more info on flags and arguments.
