@@ -208,11 +208,11 @@ FOR /F "tokens=1" %%i IN ('usbipd wsl list ^| findstr /c:"LimeSDR-USB"') DO SET 
 wt -p "Ubuntu-20.04" ; new-tab -p "Command Prompt" cmd /k "usbipd wsl list & usbipd wsl attach --busid %VARIABLE%"
 ```
 
-[[https://github.com/tomyummmm/Gen2-UHF-RFID-Reader/tree/master/gr-rfid/misc/images/Create_shortcut.png|alt=create_shortcut]]
+[[https://github.com/tomyummmm/Gen2-UHF-RFID-Reader/blob/master/gr-rfid/misc/images/Create_shortcut.png|alt=create_shortcut]]
 
 Right click on shortcut, properties, advanced, Run as administrator.
 
-[[https://github.com/tomyummmm/Gen2-UHF-RFID-Reader/tree/master/gr-rfid/misc/images/Admin_properties.png|alt=Admin_properties]]
+[[https://github.com/tomyummmm/Gen2-UHF-RFID-Reader/blob/master/gr-rfid/misc/images/Admin_properties.png|alt=Admin_properties]]
 
 ### **Why is it in batch script and command prompt?**
 Because that is what I (Mervin) am familiar with, and batch script can be run without dealing with permission issues. Feel free to write this in Powershell scripting and figure out how to deal with Powershell script execution permissions on every Windows version, create a Pull Request and tell me.
