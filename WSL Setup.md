@@ -1,6 +1,6 @@
 The following has been tested on Windows 10 Version 21H1, WSl 2 Ubuntu 20.04 LTS, usbipd-win 1.3.0.
 
-Following instructions copied and modified from:
+Following installation instructions on Windows and Linux copied and modified from:
 1. [usbipd-win](https://github.com/dorssel/usbipd-win) to install usbipd on windows.
 2. [usbipd-win WSL wiki](https://github.com/dorssel/usbipd-win/wiki/WSL-support) to install in WSL under WSL setup. Building kernel is not required, and we will deal with udev rules in next section, skip over.
 
@@ -61,6 +61,8 @@ alias usbip=/usr/lib/linux-tools/5.4.0-77-generic/usbip
 
 Note that depending on your application, you may need to configure udev rules to allow non-root users to access the device. Rules to enable a device must be in place before connecting the device. As a common example for using embedded devices with openocd copy share/openocd/contrib60-openocd.rules to the `/etc/udev/rules.d` folder. 
 
+## Read [WSL Convenience Commands](https://github.com/dorssel/usbipd-win/wiki/WSL-support#wsl-convenience-commands) for information on how to use usbipd.
+
 ## *Important Note*
 WSL 2 does not include systemd, hence it is unable to execute udev rules on startup and provide permissions that persist across sessions. Read next section for workaround.
 
@@ -73,7 +75,7 @@ Depending on the packages installed, it might already include udev rules within 
 15-rtl-sdr.rules  53-hackrf.rules  70-snap.snapd.rules  88-nuand-bladerf2.rules  rtl-sdr.rules
 ```
 
-LimeSDR is used in our project, hence we can look at 64-limesuit.rules
+LimeSDR is used in our project, hence we can look at 64-limesuite.rules
 ```bash
 ❯ cat 64-limesuite.rules
 SUBSYSTEM=="usb", ATTR{idVendor}=="04b4", ATTR{idProduct}=="8613", SYMLINK+="stream-%k", MODE="666"
@@ -222,7 +224,7 @@ You can change the name of the device from LimeSDR-USB to your device as listed 
 
 The first line executes the commands within the parenthesis ( ), where `usbipd wsl list` is piped into findstr function (cmd equivalent of GREP in Linux). The findstr matches for the "STRING", and outputs only the line containing the STRING.
 ```
-1-10   LimeSDR                                                        Not attached
+1-10   LimeSDR-USB                                                    Not attached
 ```
 It then executes a FOR loop, taking the first TOKEN (substring before a space/tab) from the output of findstr, and sets VARIABLE=1-10.
 
