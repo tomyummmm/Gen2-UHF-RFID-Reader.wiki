@@ -89,16 +89,111 @@ From the above, LimeSDR is identified by its Vendor and Product id of 1d50:6108,
 
 You can create your own Udev rule file with reference to the above for your own device.
 
+
 ## Launching on every startup
 Add the following instructions to `~/.bashrc` or relevant shell equivalent like `~/.zshrc`. This will cause the Udev rules to be reloaded every time the WSL terminal is started.
 
 ```bash
-# Reload Udev rules on startup
-sudo service udev restart
-sudo udevadm control --reload
+# Auto reload udev for USB passthrough to work
+wsl.exe -u root service udev restart || wsl.exe -u root udevadm control --reload
 ```
 Reload .bashrc
 ```bash
 source ~/.bashrc
 ```
 
+The above replaces the need to type the following every time you login to WSL:
+```bash
+sudo service udev restart
+sudo udevadm control --reload
+```
+
+## Checking connection in Linux
+You can check if the device successfully pass through with `lsusb`
+```bash
+~$ lsusb
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 001 Device 002: ID 1d50:6108 OpenMoko, Inc. Myriad-RF LimeSDR
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+```
+
+If udev rules were not correctly applied, the permissions would show up as non read and writable, replace 001/002 with the respective bus and device id from `lsusb`:
+```bash
+~$ ls -l /dev/bus/usb/001/002
+crw------- 1 root root 189, 1 Dec 13 14:21 /dev/bus/usb/001/002
+```
+
+Correctly applied according to the udev rules of mode 666:
+```bash
+~$ ls -l /dev/bus/usb/001/002
+crw-rw-rw- 1 root root 189, 1 Dec 13 14:14 /dev/bus/usb/001/002
+```
+
+### Checking UHD
+Incorrectly applied udev:
+```bash
+~$ uhd_find_devices
+[INFO] [UHD] linux; GNU C++ version 9.3.0; Boost_107100; UHD_3.15.0.0-74-ge35f66e8
+libusb: error [_get_usbfs_fd] libusb couldn't open USB device /dev/bus/usb/001/002: Permission denied
+libusb: error [_get_usbfs_fd] libusb requires write access to USB device nodes.
+No UHD Devices Found
+```
+
+Correctly applied udev:
+```bash
+~$ uhd_find_devices
+[INFO] [UHD] linux; GNU C++ version 9.3.0; Boost_107100; UHD_3.15.0.0-74-ge35f66e8
+--------------------------------------------------
+-- UHD Device 0
+--------------------------------------------------
+Device Address:
+    serial: 0009072Cxxxxxxxx
+    addr: 1d50:6108
+    driver: lime
+    label: LimeSDR-USB [USB 2.0] 9072Cxxxxxxxx
+    media: USB 2.0
+    module: FX3
+    name: LimeSDR-USB
+    type: soapy
+```
+
+### Checking SoapySDRUtil
+Incorrectly applied udev:
+```bash
+~$ SoapySDRUtil --probe
+######################################################
+##     Soapy SDR -- the SDR abstraction library     ##
+######################################################
+
+Probe device
+[INFO] [UHD] linux; GNU C++ version 9.3.0; Boost_107100; UHD_3.15.0.0-74-ge35f66e8
+libusb: error [_get_usbfs_fd] libusb couldn't open USB device /dev/bus/usb/001/002: Permission denied
+libusb: error [_get_usbfs_fd] libusb requires write access to USB device nodes.
+Error probing device: SoapySDR::Device::make() no driver specified and no enumeration results
+```
+
+Correctly applied udev:
+```bash
+~$ SoapySDRUtil --probe
+######################################################
+##     Soapy SDR -- the SDR abstraction library     ##
+######################################################
+
+Probe device
+[INFO] Make connection: 'LimeSDR-USB [USB3.0] 9072Cxxxxxxxx'
+[INFO] Reference clock 30.72 MHz
+[INFO] Device name: LimeSDR-USB
+[INFO] Reference: 30.72 MHz
+[INFO] LMS70002M register cache: Disabled
+
+---------------------------------------------------
+-- Device identification
+---------------------------------------------------
+  driver=FX3
+  hardware=LimeSDR-USB
+  boardSerialNumber=0x9072Cxxxxxxxx
+  firmwareVersion=4
+  gatewareVersion=2.23
+  hardwareVersion=4
+  protocolVersion=1
+```
