@@ -210,11 +210,11 @@ FOR /F "tokens=1" %%i IN ('usbipd wsl list ^| findstr /c:"LimeSDR-USB"') DO SET 
 wt -p "Ubuntu-20.04" ; new-tab -p "Command Prompt" cmd /k "usbipd wsl list & usbipd wsl attach --busid %VARIABLE%"
 ```
 
-[[https://github.com/tomyummmm/Gen2-UHF-RFID-Reader/blob/master/gr-rfid/misc/images/Create_shortcut.png|alt=create_shortcut]]
+[[images/Create_shortcut.png|alt=create_shortcut]]
 
 Right click on shortcut, properties, advanced, Run as administrator.
 
-[[https://github.com/tomyummmm/Gen2-UHF-RFID-Reader/blob/master/gr-rfid/misc/images/Admin_properties.png|alt=Admin_properties]]
+[[images/Admin_properties.png|alt=Admin_properties]]
 
 ### **Why is it in batch script and command prompt?**
 Because that is what I (Mervin) am familiar with, and batch script can be run without dealing with permission issues. Feel free to write this in Powershell scripting and figure out how to deal with Powershell script execution permissions on every Windows version, create a Pull Request and tell me.
@@ -233,6 +233,6 @@ The second line opens Windows Terminal as administrator since this batch script 
 See [Windows Terminal Command Line Arguments](https://docs.microsoft.com/en-us/windows/terminal/command-line-arguments?tabs=windows) for more info on flags and arguments.
 
 ### Demo
-Lower resolution GIF in wiki, for high resolution video click [here](https://raw.githubusercontent.com/tomyummmm/Gen2-UHF-RFID-Reader/master/gr-rfid/misc/images/WSL_USB_passthrough_demo.mp4)
+Lower resolution GIF in wiki, for high resolution video click [here](images/WSL_USB_passthrough_demo.mp4)
 
-[[https://github.com/tomyummmm/Gen2-UHF-RFID-Reader/blob/master/gr-rfid/misc/images/WSL_USB_passthrough_demo.gif|alt=WSL_USB_passthrough_demo]]
+[[images/WSL_USB_passthrough_demo.gif|alt=WSL_USB_passthrough_demo]]
