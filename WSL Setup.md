@@ -233,4 +233,4 @@ The second line opens Windows Terminal as administrator since this batch script 
 See [Windows Terminal Command Line Arguments](https://docs.microsoft.com/en-us/windows/terminal/command-line-arguments?tabs=windows) for more info on flags and arguments.
 
 ### Demo
-[[https://github.com/tomyummmm/Gen2-UHF-RFID-Reader/blob/master/gr-rfid/misc/images/WSL_USB_passthrough_demo.mp4|alt=WSL_USB_passthrough_demo]]
+https://user-images.githubusercontent.com/65211592/147873625-79ec6084-76e0-4d23-ae9b-a358772cf9a4.mp4
