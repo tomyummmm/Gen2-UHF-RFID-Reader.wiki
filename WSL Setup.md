@@ -1,4 +1,4 @@
-The following has been tested on Windows 10 Version 21H1, WSl 2 Ubuntu 20.04 LTS, usbipd-win 1.3.0.
+The following has been tested on Windows 10 Version 21H1, WSl 2 Ubuntu 20.04 LTS, and updated to usbipd-win 2.3.0. Previous wiki guide was based on usbipd-win 1.3.0.
 
 Following installation instructions on Windows and Linux copied and modified from:
 1. [usbipd-win](https://github.com/dorssel/usbipd-win) to install usbipd on windows.
@@ -7,7 +7,7 @@ Following installation instructions on Windows and Linux copied and modified fro
 
 # How to install usbipd on Windows
 
-This software requires Microsoft Windows 8 / Microsoft Windows Server 2012 or newer;
+This software requires Microsoft Windows 8.1 x64 / Microsoft Windows Server 2012 or newer;
 it does not depend on any other software.
 
 Run the installer (.msi) from the [latest release](https://github.com/dorssel/usbipd-win/releases/latest)
@@ -35,36 +35,32 @@ This will install:
 
 # How to install usbipd on Linux
 
+## WSL version
+
 Running uname -a from within WSL should report a kernel version of 5.10.60.1 or later. You’ll need to be running a WSL 2 distro.
 
-From within WSL, install the user space tools for USB/IP and a database of USB hardware identifiers. On Ubuntu, run this command.
+## USB/IP client tools
+
+From within WSL, install the user space tools for USB/IP and a database of USB hardware identifiers. On Ubuntu 20.04 LTS, run these commands:
 
 ```bash
-sudo apt install linux-tools-5.4.0-77-generic hwdata
+sudo apt install linux-tools-virtual hwdata
+sudo update-alternatives --install /usr/local/bin/usbip usbip /usr/lib/linux-tools/*/usbip 20
 ```
 
-Edit /etc/sudoers so that root can find the usbip command. On Ubuntu, run this command.
-```bash
-sudo visudo
-```
-Add `/usr/lib/linux-tools/5.4.0-77-generic:` to the beginning of secure_path. After editing, the line should look similar to this.
-```bash
-Defaults secure_path="/usr/lib/linux-tools/5.4.0-77-generic:/usr/local/sbin:..."
-```
+⚠️ **These instructions have changed.**\
+Updating to `usbipd-win` version 2.0.0 or higher will require these new instructions, even if the old instructions were followed before.
 
+:information_source: **Other distributions.**\
+For other distributions a different `usbip` client package may be required. In any case, make sure that the resulting `usbip` command is in the PATH for user root; for example by adjusting the above `update-alternatives`. Please search the (possibly closed) [issues](https://github.com/dorssel/usbipd-win/issues?q=is%3Aissue) to see if instructions for your distribution are already known.
 
-At this point the `usbip` command should be available to root, and running `sudo usbip` in WSL should successfully find the command. For non-root access, edit your `.bashrc` to add an alias.
-
-```bash
-alias usbip=/usr/lib/linux-tools/5.4.0-77-generic/usbip
-```
-
-Note that depending on your application, you may need to configure udev rules to allow non-root users to access the device. Rules to enable a device must be in place before connecting the device. As a common example for using embedded devices with openocd copy share/openocd/contrib60-openocd.rules to the `/etc/udev/rules.d` folder. 
 
 ## Read [WSL Convenience Commands](https://github.com/dorssel/usbipd-win/wiki/WSL-support#wsl-convenience-commands) for information on how to use usbipd.
 
 ## *Important Note*
 WSL 2 does not include systemd, hence it is unable to execute udev rules on startup and provide permissions that persist across sessions. Read next section for workaround.
+
+Note that depending on your application, you may need to configure udev rules to allow non-root users to access the device. Rules to enable a device must be in place before connecting the device. As a common example for using embedded devices with openocd copy share/openocd/contrib60-openocd.rules to the `/etc/udev/rules.d` folder. 
 
 # Udev rules
 Depending on the packages installed, it might already include udev rules within the `/etc/udev/rules.d` folder. 
@@ -202,7 +198,14 @@ Probe device
 # Automating usbipd attachment and launching windows terminal
 Instead of having to open Windows Terminal, ensuring WSL is open and running, then typing in `usbipd wsl list` and `usbipd wsl attach --busid 1-X` everytime, we can automate this using a batch script in command prompt.
 
-usbipd attach and detach commands requires administrator rights as mentioned. Copy the code into a file.bat, create a shortcut to it, and give it permission to run as administrator everytime.
+usbipd version >2.0.0 attach and detach commands requires administrator rights on the first run.
+```bash
+usbipd: error: Access denied; this operation requires administrator privileges.
+usbipd: info: The first time attaching a device to WSL requires elevated privileges; 
+subsequent attaches will succeed with standard user privileges.
+```
+
+The following code is in WSL_Launcher.bat. Right click and Run as administrator for the first time attaching a device, following that just double click will work.
 
 ```batchfile
 FOR /F "tokens=1" %%i IN ('usbipd wsl list ^| findstr /c:"LimeSDR-USB"') DO SET VARIABLE=%%i
@@ -210,11 +213,6 @@ FOR /F "tokens=1" %%i IN ('usbipd wsl list ^| findstr /c:"LimeSDR-USB"') DO SET 
 wt -p "Ubuntu-20.04" ; new-tab -p "Command Prompt" cmd /k "usbipd wsl list & usbipd wsl attach --busid %VARIABLE%"
 ```
 
-[[images/Create_shortcut.png|alt=create_shortcut]]
-
-Right click on shortcut, properties, advanced, Run as administrator.
-
-[[images/Admin_properties.png|alt=Admin_properties]]
 
 ### **Why is it in batch script and command prompt?**
 Because that is what I (Mervin) am familiar with, and batch script can be run without dealing with permission issues. Feel free to write this in Powershell scripting and figure out how to deal with Powershell script execution permissions on every Windows version, create a Pull Request and tell me.
@@ -232,7 +230,7 @@ The second line opens Windows Terminal as administrator since this batch script 
 
 See [Windows Terminal Command Line Arguments](https://docs.microsoft.com/en-us/windows/terminal/command-line-arguments?tabs=windows) for more info on flags and arguments.
 
-### Demo
+### Demo from 
 Lower resolution GIF in wiki, for high resolution video click [here](images/WSL_USB_passthrough_demo.mp4)
 
 [[images/WSL_USB_passthrough_demo.gif|alt=WSL_USB_passthrough_demo]]
