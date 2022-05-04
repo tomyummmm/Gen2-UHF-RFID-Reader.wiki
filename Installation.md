@@ -83,7 +83,7 @@ build-script [--help|-h] [-v|--verbose] [-jN] [-ja] [-l|--logfile logfile ] [-u|
 --------------|----------------------------------------------------------
 -v/--verbose  | Turn on verbose logging to stdout
 -jN           | Have make use N concurrent jobs
--ja           | Have make use N concurrent jobs with auto setting of N (based on number of cpu cores on build system)
+-ja           | Have make use Max - 1 concurrent jobs with auto setting of N (based on number of cpu cores on build system)
 -u/--users ul | Add comma-separated users to 'usrp' group in addition to calling user ( $USER )
 -n            | Dry-run for uninstallation only
 -l/--logfile lf | Log messages to 'lf'
