@@ -214,10 +214,10 @@ wt -p "Ubuntu-20.04" ; new-tab -p "Command Prompt" cmd /k "usbipd wsl list & usb
 ```
 
 
-### **Why is it in batch script and command prompt?**
+## **Why is it in batch script and command prompt?**
 Because that is what I (Mervin) am familiar with, and batch script can be run without dealing with permission issues. Feel free to write this in Powershell scripting and figure out how to deal with Powershell script execution permissions on every Windows version, create a Pull Request and tell me.
 
-### **How do I modify this script?**
+## **How do I modify this script?**
 You can change the name of the device from LimeSDR-USB to your device as listed within usbipd wsl list.
 
 The first line executes the commands within the parenthesis ( ), where `usbipd wsl list` is piped into findstr function (cmd equivalent of GREP in Linux). The findstr matches for the "STRING", and outputs only the line containing the STRING.
@@ -230,13 +230,39 @@ The second line opens Windows Terminal as administrator since this batch script 
 
 See [Windows Terminal Command Line Arguments](https://docs.microsoft.com/en-us/windows/terminal/command-line-arguments?tabs=windows) for more info on flags and arguments.
 
-### Demo from usbipd 2.3.0
+## Demo from usbipd 2.3.0
 Lower resolution GIF in wiki, for high resolution video click [here](images/WSL_USB_passthrough_demo_new.mp4)
 
 [[images/WSL_USB_passthrough_demo_new.gif|alt=WSL_USB_passthrough_demo_new]]
 
 
-### Demo from usbipd 1.3.0
+## Demo from usbipd 1.3.0
 Lower resolution GIF in wiki, for high resolution video click [here](images/WSL_USB_passthrough_demo.mp4)
 
 [[images/WSL_USB_passthrough_demo.gif|alt=WSL_USB_passthrough_demo]]
+
+# WSL Port Forwarding for Remote PC to GUI
+If running reader_2.py and GUI on same machine, WSL automatically passes through localhost (127.0.0.1). No action required.
+
+If running reader_2.py on a remote PC and GUI on another PC on the same LAN, WSL requires port forwarding in order to receive data from remote PC. Run `WSL_Port_Forwarding.ps1` by right clicking, Run with PowerShell. The script may need to be run twice if it doesnt successfully set up on first run. The script can be modified to add ports that you use. The script adds Firewall rules and forwards the ports required by GUI (port 5556).
+
+```powershell
+#[Ports]
+
+#All the ports you want to forward separated by coma
+$ports=@(5556);
+```
+
+This can be checked by running the following in powershell, where the port should show up as forwarded.
+```powershell
+netsh interface portproxy show all
+```
+```
+Listen on ipv4:             Connect to ipv4:
+
+Address         Port        Address         Port
+--------------- ----------  --------------- ----------
+0.0.0.0         5556        172.20.103.90   5556
+```
+
+However, this results in the port being binded and unusable for any other program on Windows until the port forwarding is removed. Hence, run `WSL_Port_Forwarding - Remove.ps1` by right clicking, Run with PowerShell. Check with the command above and it should show no ports being forwarded. Firewall rules are also removed.
