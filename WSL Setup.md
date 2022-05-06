@@ -230,7 +230,13 @@ The second line opens Windows Terminal as administrator since this batch script 
 
 See [Windows Terminal Command Line Arguments](https://docs.microsoft.com/en-us/windows/terminal/command-line-arguments?tabs=windows) for more info on flags and arguments.
 
-### Demo from 
+### Demo from usbipd 2.3.0
+Lower resolution GIF in wiki, for high resolution video click [here](images/WSL_USB_passthrough_demo_new.mp4)
+
+[[images/WSL_USB_passthrough_demo_new.gif|alt=WSL_USB_passthrough_demo_new]]
+
+
+### Demo from usbipd 1.3.0
 Lower resolution GIF in wiki, for high resolution video click [here](images/WSL_USB_passthrough_demo.mp4)
 
 [[images/WSL_USB_passthrough_demo.gif|alt=WSL_USB_passthrough_demo]]
